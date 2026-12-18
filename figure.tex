@@ -1,0 +1,160 @@
+% Concept figure of the semester project proposal: (a) the MR app today, (b) the same interface on the Franka Duo,
+% bottom: the data loop. Standalone, so it can be compiled and checked alone; proposal.tex includes the PDF.
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[scaled]{helvet}
+\renewcommand\familydefault{\sfdefault}
+\usepackage{amssymb}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.misc}
+
+\definecolor{appblue}{RGB}{30,120,230}
+\definecolor{annot}{RGB}{230,120,20}
+\definecolor{wood}{RGB}{222,200,168}
+\definecolor{woodedge}{RGB}{190,160,120}
+\definecolor{carton}{RGB}{205,170,125}
+\definecolor{skin}{RGB}{236,200,170}
+\definecolor{shirt}{RGB}{120,140,165}
+\definecolor{okgreen}{RGB}{40,160,80}
+\definecolor{nored}{RGB}{210,50,50}
+
+\tikzset{
+  note/.style={annot,font=\scriptsize\itshape,align=left,fill=white,fill opacity=.85,text opacity=1,
+        rounded corners=2pt,inner sep=1.5pt},
+  notearrow/.style={annot,-{Stealth[length=4pt]},semithick},
+  panel/.style={draw=black!20,rounded corners=6pt,line width=0.6pt},
+  loopbox/.style={draw=black!35,fill=black!4,rounded corners=4pt,font=\scriptsize,align=center,
+                  minimum height=0.85cm,text width=3.6cm},
+}
+
+% --- scene pieces, drawn relative to a shift ---
+\newcommand{\tabletop}{%
+  \fill[woodedge] (0.6,1.95) rectangle (7.6,2.2);
+  \fill[wood] (0.6,2.2) -- (7.6,2.2) -- (6.8,3.6) -- (1.4,3.6) -- cycle;
+}
+\newcommand{\mug}{%
+  \draw[black!55,line width=2.2pt] (3.45,3.32) .. controls (3.82,3.30) and (3.82,2.92) .. (3.45,2.9);
+  \filldraw[fill=black!12,draw=black!55,thin] (2.85,3.45) -- (2.85,2.82) arc[start angle=180,end angle=360,
+    x radius=0.3,y radius=0.08] -- (3.45,3.45) -- cycle;
+  \filldraw[fill=black!30,draw=black!55,thin] (3.15,3.45) ellipse[x radius=0.3,y radius=0.08];
+}
+\newcommand{\carton}{%
+  \filldraw[fill=carton!80!black,draw=black!50,thin] (6.0,2.6) -- (6.25,2.85) -- (6.25,3.45) -- (6.0,3.2) -- cycle;
+  \filldraw[fill=carton,draw=black!50,thin] (5.0,2.6) rectangle (6.0,3.2);
+  \filldraw[fill=carton!70!white,draw=black!50,thin] (5.0,3.2) -- (6.0,3.2) -- (6.25,3.45) -- (5.25,3.45) -- cycle;
+}
+% person with a headset; #1 = scale, at the current origin
+\newcommand{\person}{%
+  \fill[shirt] (0.55,3.2) -- (0.6,4.45) .. controls (0.7,4.8) and (1.5,4.8) .. (1.65,4.45) -- (1.75,3.2) -- cycle;
+  \fill[skin] (1.12,5.15) circle (0.42);
+  \fill[black!75] (0.75,5.42) .. controls (0.9,5.62) and (1.35,5.62) .. (1.5,5.45) -- (1.5,5.38) .. controls (1.3,5.5)
+    and (0.95,5.5) .. (0.78,5.3) -- cycle;
+  \filldraw[fill=black!80,draw=black,rounded corners=2pt] (1.22,4.98) rectangle (1.72,5.36);
+  \fill[white,opacity=.35] (1.62,5.04) rectangle (1.68,5.3);
+}
+% a Franka arm: links white with a grey outline, joints dark; points given as a coordinate list
+\newcommand{\frankaarm}[6]{% base, shoulder, elbow, wrist, flange, gripper-direction angle
+  \fill[black!70] ($#1+(-0.32,-0.08)$) rectangle ($#1+(0.32,0.12)$);
+  \draw[black!45,line width=10pt,line cap=round,line join=round] #1 -- #2 -- #3 -- #4 -- #5;
+  \draw[white,line width=8.6pt,line cap=round,line join=round] #1 -- #2 -- #3 -- #4 -- #5;
+  \foreach \p in {#2,#3,#4} \fill[black!75] \p circle (0.11);
+  \begin{scope}[shift={#5},rotate=#6]
+    \fill[black!70] (-0.16,-0.06) rectangle (0.16,0.06);
+    \fill[black!55] (-0.13,-0.06) rectangle (-0.07,-0.34);
+    \fill[black!55] (0.07,-0.06) rectangle (0.13,-0.34);
+  \end{scope}
+}
+\newcommand{\ghostgripper}[2]{% position, opacity
+  \begin{scope}[shift={#1},opacity=#2]
+    \fill[appblue] (-0.16,-0.05) rectangle (0.16,0.05);
+    \fill[appblue] (-0.13,-0.05) rectangle (-0.07,-0.3);
+    \fill[appblue] (0.07,-0.05) rectangle (0.13,-0.3);
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% ================= (a) the MR app today =================
+\draw[panel] (0.2,1.75) rectangle (8.0,8.1);
+\node[anchor=north west,font=\small\bfseries] at (0.35,8.0) {(a) Today: the MR app};
+\node[anchor=north west,font=\scriptsize,black!65] at (0.35,7.6) {a VLM plans, the person acts and verifies};
+
+\tabletop
+\carton
+\mug
+\person
+% arm reaching the handle
+\draw[shirt,line width=7pt,line cap=round] (1.5,4.35) -- (2.55,3.75);
+\draw[skin,line width=6pt,line cap=round] (2.55,3.75) -- (3.5,3.2);
+% dimming everywhere but the handle (the app's mask highlight)
+\begin{scope}\clip[rounded corners=6pt] (0.2,1.75) rectangle (8.0,8.1);
+\fill[black,opacity=.30,even odd rule] (0.2,1.75) rectangle (8.0,7.05) (3.64,3.12) ellipse[x radius=0.24,y radius=0.3];
+\end{scope}
+\draw[white,opacity=.9,thick] (3.64,3.12) ellipse[x radius=0.24,y radius=0.3];
+% move arc to the box
+\draw[appblue,line width=1.8pt,-{Stealth[length=6pt]}] (3.15,3.6) .. controls (3.6,4.9) and (5.2,4.9) .. (5.62,3.55);
+\fill[appblue] (3.62,4.33) circle (0.07);
+% step card
+\node[draw=appblue,fill=white,rounded corners=3pt,line width=0.8pt,inner sep=4pt,align=left,font=\scriptsize]
+  (card) at (5.4,6.05) {\textbf{Step 2 / 5}\\ Grasp the mug by the handle};
+\node[circle,fill=okgreen,text=white,inner sep=1pt,font=\scriptsize,minimum size=0.36cm]
+  at ($(card.south east)+(-0.55,-0.25)$) {$\checkmark$};
+\node[circle,fill=nored,text=white,inner sep=1pt,font=\scriptsize,minimum size=0.36cm]
+  at ($(card.south east)+(-0.1,-0.25)$) {$\times$};
+% annotations
+\node[note,anchor=west] (n1) at (4.45,2.45) {SAM\,2 mask of the part};
+\draw[notearrow] (n1.west) -- (3.84,2.98);
+\node[note,anchor=west] (n2) at (6.35,4.35) {move arc};
+\draw[notearrow] (n2.west) -- (5.3,4.45);
+\node[note,anchor=east] (n3) at (2.9,6.35) {Quest 3};
+\draw[notearrow] (n3.east) -- (1.6,5.4);
+
+% ================= (b) the same interface on the robot =================
+\begin{scope}[xshift=8.4cm]
+\draw[panel] (0.2,1.75) rectangle (8.6,8.1);
+\node[anchor=north west,font=\small\bfseries] at (0.35,8.0) {(b) This project: the Franka Duo};
+\node[anchor=north west,font=\scriptsize,black!65] at (0.35,7.6) {a policy acts, the person corrects only what is wrong};
+
+\fill[woodedge] (0.6,1.95) rectangle (8.2,2.2);
+\fill[wood] (0.6,2.2) -- (8.2,2.2) -- (7.4,3.6) -- (1.4,3.6) -- cycle;
+\carton
+\mug
+% left arm reaching for the mug, right arm idle
+\frankaarm{(2.0,3.6)}{(2.0,4.65)}{(2.75,5.5)}{(3.45,4.85)}{(3.5,4.4)}{0}
+\frankaarm{(7.0,3.6)}{(7.0,4.65)}{(6.3,5.35)}{(5.65,4.75)}{(5.6,4.35)}{0}
+% intent: predicted action chunk as a gripper path
+\draw[appblue,line width=1.4pt,dash pattern=on 3pt off 2pt,-{Stealth[length=5pt]}]
+  (3.5,4.05) .. controls (3.6,3.75) and (3.75,3.6) .. (3.82,3.45);
+\ghostgripper{(3.66,3.95)}{0.35}
+\ghostgripper{(3.8,3.62)}{0.6}
+% operator with headset
+\begin{scope}[shift={(-0.25,0.05)},scale=0.85]\person\end{scope}
+% intent card
+\node[draw=appblue,fill=white,rounded corners=3pt,line width=0.8pt,inner sep=4pt,font=\scriptsize,align=left]
+  (icard) at (6.85,6.55) {%
+  \textbf{Subtask:} grasp the mug\\[1pt]
+  \begin{tabular}{@{}l@{\hspace{3pt}}l@{}}
+    grasp mug   & {\color{appblue}\rule{1.30cm}{4pt}}\,.81\\
+    open drawer & {\color{appblue!45}\rule{0.20cm}{4pt}}\,.12\\
+    place in box& {\color{appblue!45}\rule{0.11cm}{4pt}}\,.07
+  \end{tabular}};
+\node[draw=nored,text=nored,rounded corners=2pt,font=\tiny\bfseries,inner sep=2pt]
+  (rej) at ($(icard.south)+(-0.55,-0.27)$) {Reject};
+\node[draw=annot,text=annot,rounded corners=2pt,font=\tiny\bfseries,inner sep=2pt]
+  at ($(icard.south)+(0.45,-0.27)$) {Take over};
+% annotations
+\node[note,anchor=west] (m1) at (4.3,2.45) {predicted action chunk};
+\draw[notearrow] (m1.west) -- (3.95,3.55);
+\node[note,anchor=north west] at (6.35,3.4) {bimanual\\Franka Research 3};
+\end{scope}
+
+% ================= the data loop =================
+\node[loopbox] (b1) at (2.9,0.75) {\textbf{Collect}\\ verified steps and corrections};
+\node[loopbox] (b2) at (8.5,0.75) {\textbf{Fine-tune}\\ VLM planner and VLA policy};
+\node[loopbox] (b3) at (14.1,0.75) {\textbf{Deploy}\\ on the Franka Duo, evaluate};
+\draw[-{Stealth[length=6pt]},thick,black!60] (b1) -- (b2);
+\draw[-{Stealth[length=6pt]},thick,black!60] (b2) -- (b3);
+\draw[-{Stealth[length=6pt]},thick,black!60,rounded corners=6pt]
+  (b3.south) -- ++(0,-0.35) -| node[pos=0.25,below,font=\scriptsize,black!60] {next round with the improved policy}
+  (b1.south);
+\end{tikzpicture}
+\end{document}

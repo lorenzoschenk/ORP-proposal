@@ -1,0 +1,98 @@
+% Semester project proposal (open to any student), the follow-up of the Mixed Reality course project.
+% Build: latexmk -pdf figure.tex && latexmk -pdf proposal.tex  (the figure is compiled on its own and included).
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=1.2cm,bottom=1.1cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage[scaled]{helvet}
+\renewcommand\familydefault{\sfdefault}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\definecolor{ethblue}{RGB}{33,92,175}
+\titleformat{\section}{\normalsize\bfseries}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{1pt}
+\setlist[itemize]{leftmargin=1.4em,topsep=1pt,itemsep=1pt}
+
+\begin{document}
+
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}
+  \includegraphics[height=1.45cm]{eth-logo.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}\vspace{4pt}\raggedleft\small
+  Computer Vision and Geometry Group (CVG)\\
+  Department of Computer Science\\
+  Prof.\ Dr.\ Marc Pollefeys
+\end{minipage}
+
+\vspace{0.4cm}
+{\bfseries Semester Project Proposal}\\
+{\color{black!60}Open to any student}
+
+\vspace{0.35cm}
+{\Large\bfseries From Mixed Reality Verification to Robot Policies:\\[2pt] Correction Data for the Franka Duo}
+
+\vspace{2pt}
+Robot foundation models rarely work out of the box in a new setup: open vision-language-action (VLA) models
+``struggle with novel robot setups and require fine-tuning''~[3], so data from the place of deployment is needed. In
+the Mixed Reality course we built a Meta Quest~3 app in which a vision-language model (VLM) plans each step of a
+household task, shows the step and the part to touch in the room, and a person carries it out, corrects it or rejects
+it; every verified step is recorded as training data~[1]. This project takes that loop to a real robot.
+
+\begin{center}
+  \includegraphics[width=0.84\textwidth]{figure.pdf}\\[2pt]
+  {\small\itshape Figure 1 -- The MR app today (a) and the same interface on the bimanual Franka (b): the headset
+  shows what the policy is about to do, and the person corrects only what is wrong.}
+\end{center}
+
+\section{Benchmark and data collection with the app}
+Use the existing app (autonomous mode as a closed-loop benchmark, data collection mode for verified samples) to
+compare planners and collect data on a set of tabletop tasks that the robot can also do.
+
+\section{Fine-tuning policies}
+\begin{itemize}
+  \item Fine-tune the VLM planner (Qwen3.5-4B, LoRA) on the collected samples and evaluate it as in~[4].
+  \item Fine-tune a VLA policy, starting with $\pi_{0.5}$~[2], whose subtask prediction matches the app's steps.
+\end{itemize}
+
+\section{Deployment on the Franka Duo}
+\begin{itemize}
+  \item Run the policy on the bimanual Franka Research~3 setup. The headset shows its intent before it acts: the
+        current subtask, subtask probabilities read from the model, and the predicted action chunk as a gripper path.
+  \item The person corrects only what is wrong: Reject for a wrong subtask, teleoperation takeover for a wrong motion
+        (cf.~[5]). Every correction becomes training data.
+  \item Evaluate task success and the policy's improvement per hour of human time against collecting demonstrations
+        from scratch.
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Professor:} Prof.\ Dr.\ Marc Pollefeys\\
+\textbf{Supervisor:} Chenyangguang Zhang,
+\href{mailto:chenyangguang.zhang@inf.ethz.ch}{\color{ethblue}chenyangguang.zhang@inf.ethz.ch}\\
+\textbf{Co-supervisors} (authors of the MR app):\\
+\begin{tabular}{@{}l@{\hspace{6pt}}l@{\hspace{24pt}}l@{\hspace{6pt}}l@{}}
+Lorenzo Schenk & \href{mailto:lschen@ethz.ch}{\color{ethblue}lschen@ethz.ch} &
+Valentin Simonis & \href{mailto:vsimonis@ethz.ch}{\color{ethblue}vsimonis@ethz.ch}\\
+Ismail El Minawi & \href{mailto:ielminawi@ethz.ch}{\color{ethblue}ielminawi@ethz.ch} &
+Constantin von Wuthenau & \href{mailto:cvwuthenau@ethz.ch}{\color{ethblue}cvwuthenau@ethz.ch}
+\end{tabular}
+
+\vspace{3pt}
+{\scriptsize\sloppy
+\textbf{References:}\\
+{[1]} L.~Schenk, V.~Simonis, I.~El~Minawi, C.~von~Wuthenau, ``Inferring and Visualizing Affordances for Online Robot
+Planning: A Mixed Reality Testbed with a Human as Robot Proxy'', Mixed Reality course project, ETH Z\"urich, 2027.\\
+{[2]} Physical Intelligence, K.~Black et al., ``$\pi_{0.5}$: a Vision-Language-Action Model with Open-World
+Generalization'', arXiv:2504.16054, 2025.\\
+{[3]} M.~J.~Kim, C.~Finn, P.~Liang, ``Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success'',
+RSS, 2025.\\
+{[4]} C.~Zhang et al., ``ChronoGraph: Functional 4D Scene Graphs with Vision-Language Models for Interaction
+Understanding and Grounded Planning'', arXiv:2609.39665, 2026.\\
+{[5]} R.~Zurbr\"ugg et al., ``VR-DAgger: Immersive VR for Dexterous Data Collection and Uncertainty-Guided On-Policy
+Correction'', arXiv:2605.27114, 2026.\par}
+
+\end{document}
