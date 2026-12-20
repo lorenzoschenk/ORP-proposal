@@ -41,34 +41,33 @@
 {\Large\bfseries From Mixed Reality Verification to Robot Planning on the Franka Duo}
 
 \vspace{2pt}
-In the Mixed Reality course we built a Meta Quest~3 app in which a vision-language model (VLM) plans each step of a
-household task and shows it in the room; a person carries it out, corrects it or rejects it, and every verified step
-is recorded~[1]. The goal of this project is to bring that loop to a real robot: the Franka Duo carries out tabletop
-tasks step by step from the app's plan, a person corrects only the plan, and a planner fine-tuned on data from the app
-does measurably better than the base model. We aim to publish the results together with the team.
+This project uses a Mixed Reality app~[1] in which a vision-language model (VLM) plans each step of a household task
+and shows it in the room, while a person carries it out, corrects it or rejects it. Every verified step is recorded.
+The goal is to bring this loop to a real robot, the Franka Duo, so that the robot carries out the steps and a person
+only corrects the plan.
 
 \begin{center}
   \includestandalone[width=0.78\textwidth]{figure}\\[2pt]
-  {\small\itshape Figure 1 -- (a) A frame from our app on the Quest~3. (b) What the same interface could show on the
+  {\small\itshape Figure 1 -- (a) A frame from the app on the Quest~3. (b) What the same interface could show on the
   FR3 Duo's head camera: the next step, its target and the planned motion before the robot acts. (b) is a
   rendering (FR3 and Franka Hand models from MuJoCo Menagerie); the motion is illustrative.}
 \end{center}
 
-\section{Connecting the app to the Franka Duo}
-The app's pipeline (planner, grounding, masks) runs on the robot's head camera, and its overlay is drawn onto the
-robot's view (Figure~1b): the next step, its target and the planned motion, shown before the robot acts.
-
-\section{The robot follows the verified steps}
+\section{The app on the Franka Duo}
 \begin{itemize}
+  \item The app's pipeline (planner, grounding, masks) runs on the robot's head camera, and its overlay is drawn onto
+        the robot's view (Figure~1b): the next step, its target and the planned motion, shown before the robot acts.
   \item Each verified step (grasp, move, put) is carried out with motion primitives from the step's point, mask and
-        depth, with both arms.
-  \item Reject and correction work as in the app, so the person corrects only the plan.
+        depth, with both arms. Reject and correction work as in the app.
 \end{itemize}
 
-\section{Fine-tuning and validation}
+\section{Fine-tuning the planner}
+The VLM planner (Qwen3.5-4B, LoRA) is fine-tuned on the steps and corrections recorded with the app, from sessions
+with a person and with the robot.
+
+\section{Validation}
 \begin{itemize}
-  \item The VLM planner (Qwen3.5-4B, LoRA) is fine-tuned on data collected with the app, from sessions with a person
-        and with the robot, and compared with the base model as in~[3].
+  \item The fine-tuned planner is compared with the base model as in~[3].
   \item Task success and human time per task on the robot are compared with a person using the app alone.
   \item If time permits: a VLA (e.g.\ $\pi_{0.5}$~[2]) carries out the motions while the app keeps the plan, so
         planning and actions stay separate and the person corrects only the planning, not the motions as in~[4].
