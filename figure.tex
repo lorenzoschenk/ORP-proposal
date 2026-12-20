@@ -40,21 +40,21 @@
 \begin{scope}[shift={(B.south west)},x={($(B.south east)-(B.south west)$)},y={($(B.north west)-(B.south west)$)}]
   \node[note,anchor=north] (b1) at (0.30,0.13) {target lit by its mask};
   \draw[notearrow] (b1.north) -- (0.42,0.23);
-  \node[note,anchor=north] (b2) at (0.70,0.17) {predicted action chunk};
+  \node[note,anchor=north] (b2) at (0.70,0.17) {planned motion};
   \draw[notearrow] (b2.north) -- (0.56,0.36);
-  \node[note,anchor=east] (b3) at (0.40,0.86) {subtask, probabilities,\\Reject / Take over};
-  \draw[notearrow] (b3.east) -- (0.47,0.80);
+  \node[note,anchor=west] (b3) at (0.42,0.86) {next step, probabilities,\\Reject / Take over};
+  \draw[notearrow] (b3.west) -- (0.372,0.84);
 \end{scope}
 
 % ---------- the data loop ----------
 \coordinate (mid) at ($(A.south west)!0.5!(B.south east)$);
-\node[loopbox] (b2l) at ($(mid)+(0,-0.85)$) {\textbf{Fine-tune}\\ VLM planner and VLA policy};
-\node[loopbox] (b1l) at ($(b2l)+(-5.6,0)$) {\textbf{Collect}\\ verified steps and corrections};
-\node[loopbox] (b3l) at ($(b2l)+(5.6,0)$) {\textbf{Deploy}\\ on the FR3 Duo, evaluate};
+\node[loopbox] (b2l) at ($(mid)+(0,-0.85)$) {\textbf{Fine-tune}\\ and benchmark the VLM planner};
+\node[loopbox] (b1l) at ($(b2l)+(-5.6,0)$) {\textbf{Collect}\\ with the app, a person as the robot};
+\node[loopbox] (b3l) at ($(b2l)+(5.6,0)$) {\textbf{Deploy}\\ the FR3 Duo follows the steps};
 \draw[-{Stealth[length=6pt]},thick,black!60] (b1l) -- (b2l);
 \draw[-{Stealth[length=6pt]},thick,black!60] (b2l) -- (b3l);
 \draw[-{Stealth[length=6pt]},thick,black!60,rounded corners=6pt]
-  (b3l.south) -- ++(0,-0.3) -| node[pos=0.25,below,font=\scriptsize,black!60] {next round with the improved policy}
+  (b3l.south) -- ++(0,-0.3) -| node[pos=0.25,below,font=\scriptsize,black!60] {next round with the improved planner}
   (b1l.south);
 \end{tikzpicture}
 \end{document}

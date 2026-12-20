@@ -39,9 +39,9 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
-S = 1.7 * W / 1600  # card readable at print size
+S = 1.2 * W / 1600  # card still readable at print size, small enough to leave the arms free
 cw, ch = int(470 * S), int(250 * S)
-cx, cy = int(W - cw - 30 * W / 1600), int(28 * W / 1600)
+cx, cy = int(24 * W / 1600), int(24 * W / 1600)  # top left, on the empty wall
 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 dr = ImageDraw.Draw(layer)
 shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -49,7 +49,7 @@ ImageDraw.Draw(shadow).rounded_rectangle((cx + 6, cy + 10, cx + cw + 6, cy + ch 
 img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(14)))
 dr.rounded_rectangle((cx, cy, cx + cw, cy + ch), int(26 * S), fill=(250, 250, 249, 245))
 x0 = cx + int(28 * S)
-dr.text((x0, cy + int(22 * S)), "SUBTASK  ·  π₀.₅ POLICY", font=font(int(17 * S)), fill=(140, 140, 140))
+dr.text((x0, cy + int(22 * S)), "NEXT STEP  ·  VLM PLANNER", font=font(int(17 * S)), fill=(140, 140, 140))
 dr.text((x0, cy + int(48 * S)), "Grasp the spoon by the handle", font=font(int(29 * S), True), fill=(25, 25, 25))
 rows = [("grasp spoon", 0.86), ("grasp mug", 0.09), ("open drawer", 0.05)]
 for i, (name, p) in enumerate(rows):

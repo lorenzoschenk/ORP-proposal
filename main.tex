@@ -18,7 +18,7 @@
 \setlength{\parskip}{3pt}
 \definecolor{ethblue}{RGB}{33,92,175}
 \titleformat{\section}{\normalsize\bfseries}{\thesection\quad}{0pt}{}
-\titlespacing*{\section}{0pt}{6pt}{1pt}
+\titlespacing*{\section}{0pt}{4pt}{1pt}
 \setlist[itemize]{leftmargin=1.4em,topsep=1pt,itemsep=1pt}
 
 \begin{document}
@@ -33,59 +33,58 @@
   Prof.\ Dr.\ Marc Pollefeys
 \end{minipage}
 
-\vspace{0.4cm}
+\vspace{0.25cm}
 {\bfseries Semester Project Proposal}\\
 {\color{black!60}Open to any student}
 
-\vspace{0.35cm}
-{\Large\bfseries From Mixed Reality Verification to Robot Policies:\\[2pt] Correction Data for the Franka Duo}
+\vspace{0.25cm}
+{\Large\bfseries From Mixed Reality Verification to Robot Planning on the Franka Duo}
 
 \vspace{2pt}
-Robot foundation models rarely work out of the box in a new setup: open vision-language-action (VLA) models
-``struggle with novel robot setups and require fine-tuning''~[3], so data from the place of deployment is needed. In
-the Mixed Reality course we built a Meta Quest~3 app in which a vision-language model (VLM) plans each step of a
+Open vision-language-action (VLA) models ``struggle with novel robot setups and require fine-tuning''~[3], so data
+from the place of deployment is needed. In the Mixed Reality course we built a Meta Quest~3 app in which a vision-language model (VLM) plans each step of a
 household task, shows the step and the part to touch in the room, and a person carries it out, corrects it or rejects
-it; every verified step is recorded as training data~[1]. This project takes that loop to a real robot.
+it; every verified step is recorded as training data, and an autonomous mode benchmarks VLM planners~[1]. This project takes that loop to a real robot.
 
 \begin{center}
-  \includestandalone[width=0.84\textwidth]{figure}\\[2pt]
+  \includestandalone[width=0.78\textwidth]{figure}\\[2pt]
   {\small\itshape Figure 1 -- (a) A frame from our app on the Quest~3. (b) What the same interface could show on the
-  FR3 Duo's head camera: the policy's subtask and predicted action chunk before it acts, so the person corrects only
-  what is wrong. (b) is a rendering (FR3 and Franka Hand models from MuJoCo Menagerie); the action chunk is
-  illustrative.}
+  FR3 Duo's head camera: the next step, its target and the planned motion before the robot acts. (b) is a
+  rendering (FR3 and Franka Hand models from MuJoCo Menagerie); the motion is illustrative.}
 \end{center}
 
-\section{Benchmark and data collection with the app}
-Use the existing app (autonomous mode as a closed-loop benchmark, data collection mode for verified samples) to
-compare planners and collect data on a set of tabletop tasks that the robot can also do.
+\textbf{Goal.} The Franka Duo carries out tabletop household tasks step by step from the app's plan, a person
+corrects only the plan, and a planner fine-tuned on data from the app does measurably better than the base model.
+The results are meant for a paper together with the team.
 
-\section{Fine-tuning policies}
-\begin{itemize}
-  \item Fine-tune the VLM planner (Qwen3.5-4B, LoRA) on the collected samples and evaluate it as in~[4].
-  \item Fine-tune a VLA policy, starting with $\pi_{0.5}$~[2], whose subtask prediction matches the app's steps.
-\end{itemize}
+\section{Fine-tuned planners, benchmarked with the app (human setup)}
+Collect verified steps and corrections with the app on tabletop tasks the robot can also do, with a person in the
+robot's place. Fine-tune the VLM planner (Qwen3.5-4B, LoRA) on them and benchmark it against the base models in the
+app's autonomous mode and as in~[4].
 
-\section{Deployment on the Franka Duo}
-\begin{itemize}
-  \item Run the policy on the bimanual Franka Research~3 setup. The headset shows its intent before it acts: the
-        current subtask, subtask probabilities read from the model, and the predicted action chunk as a gripper path.
-  \item The person corrects only what is wrong: Reject for a wrong subtask, teleoperation takeover for a wrong motion
-        (cf.~[5]). Every correction becomes training data.
-  \item Evaluate task success and the policy's improvement per hour of human time against collecting demonstrations
-        from scratch.
-\end{itemize}
+\section{Connecting the app to the Franka Duo}
+The app's pipeline (planner, grounding, masks) runs on the robot's head camera, and its overlay is drawn onto the
+robot's view (Figure~1b): the next step, its target and the planned motion before the robot acts, with Reject and
+correction as in the app.
 
-\vspace{4pt}
-\textbf{Professor:} Prof.\ Dr.\ Marc Pollefeys\\
-\textbf{Supervisor:} Chenyangguang Zhang,
-\href{mailto:chenyangguang.zhang@inf.ethz.ch}{\color{ethblue}chenyangguang.zhang@inf.ethz.ch}\\
+\section{The robot follows the high-level steps}
+The robot carries out each verified step (grasp, move, put) with motion primitives from the step's point, mask
+and depth, with both arms. Evaluate task success and human time per task against the human setup.
+
+\section{If time permits: a VLA for the motions}
+A VLA (e.g.\ $\pi_{0.5}$~[2]) carries out each step while the app keeps the plan: planning and actions stay
+separate, and the person corrects only the planning (step and target), not the motions as in~[5].
+
+\vspace{2pt}
+\textbf{Supervisor:} Chenyangguang Zhang\qquad \textbf{Contact:} \href{mailto:chenyangguang.zhang@inf.ethz.ch}{\color{ethblue}chenyangguang.zhang@inf.ethz.ch}\\
 \textbf{Co-supervisors} (authors of the MR app):\\
 \begin{tabular}{@{}l@{\hspace{6pt}}l@{\hspace{24pt}}l@{\hspace{6pt}}l@{}}
 Lorenzo Schenk & \href{mailto:lschen@ethz.ch}{\color{ethblue}lschen@ethz.ch} &
 Valentin Simonis & \href{mailto:vsimonis@ethz.ch}{\color{ethblue}vsimonis@ethz.ch}\\
 Ismail El Minawi & \href{mailto:ielminawi@ethz.ch}{\color{ethblue}ielminawi@ethz.ch} &
 Constantin von Wuthenau & \href{mailto:cvwuthenau@ethz.ch}{\color{ethblue}cvwuthenau@ethz.ch}
-\end{tabular}
+\end{tabular}\\[2pt]
+\textbf{Professor:} Prof.\ Dr.\ Marc Pollefeys
 
 \vspace{3pt}
 {\scriptsize\sloppy
