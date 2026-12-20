@@ -1,11 +1,13 @@
 % Concept figure of the semester project proposal. (a) a real headset frame from the demo-day poster (the app today),
 % (b) a Cycles rendering of the FR3 Duo's head-camera view with the same app overlays (render/ has the scripts),
-% bottom: the data loop. Standalone; proposal.tex includes the PDF.
+% bottom: the data loop. main.tex includes it with \includestandalone (compiled with the document, so edits show
+% on Overleaf directly); it also compiles on its own.
 \documentclass[tikz,border=3pt]{standalone}
 \usepackage[scaled]{helvet}
 \renewcommand\familydefault{\sfdefault}
 \usetikzlibrary{arrows.meta,calc}
 
+\begin{document}
 \definecolor{annot}{RGB}{230,120,20}
 
 \tikzset{
@@ -16,7 +18,6 @@
                   minimum height=0.85cm,text width=3.8cm},
 }
 
-\begin{document}
 \begin{tikzpicture}
 % ---------- (a) human view today ----------
 \node[anchor=south west,inner sep=0] (A) at (0,0) {\includegraphics[height=4.15cm]{headset_move.jpg}};

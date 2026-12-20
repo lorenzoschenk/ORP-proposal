@@ -1,11 +1,14 @@
 % Semester project proposal (open to any student), the follow-up of the Mixed Reality course project.
-% Build: latexmk -pdf figure.tex && latexmk -pdf proposal.tex  (the figure is compiled on its own and included).
+% Build: latexmk -pdf main.tex (figure.tex is compiled with it).
 \documentclass[10pt,a4paper]{article}
 \usepackage[a4paper,top=1.2cm,bottom=1.1cm,left=2.2cm,right=2.2cm]{geometry}
 \usepackage[scaled]{helvet}
 \renewcommand\familydefault{\sfdefault}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{standalone}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
@@ -44,7 +47,7 @@ household task, shows the step and the part to touch in the room, and a person c
 it; every verified step is recorded as training data~[1]. This project takes that loop to a real robot.
 
 \begin{center}
-  \includegraphics[width=0.84\textwidth]{figure.pdf}\\[2pt]
+  \includestandalone[width=0.84\textwidth]{figure}\\[2pt]
   {\small\itshape Figure 1 -- (a) A frame from our app on the Quest~3. (b) What the same interface could show on the
   FR3 Duo's head camera: the policy's subtask and predicted action chunk before it acts, so the person corrects only
   what is wrong. (b) is a rendering (FR3 and Franka Hand models from MuJoCo Menagerie); the action chunk is
